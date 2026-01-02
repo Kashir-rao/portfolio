@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kashir | AI Automation Architect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #020202;
+            --card-bg: rgba(13, 17, 23, 0.7);
+            --accent: #a855f7; 
+            --secondary: #3b82f6; 
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; scroll-behavior: smooth; }
+
+        #cursor-glow { position: fixed; width: 600px; height: 600px; background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%); border-radius: 50%; pointer-events: none; z-index: 0; transform: translate(-50%, -50%); transition: 0.1s linear; }
+
+        nav { position: fixed; width: 100%; padding: 25px 10%; display: flex; justify-content: space-between; align-items: center; background: rgba(2, 2, 2, 0.85); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 1000; }
+        .logo { font-size: 1.6rem; font-weight: 800; }
+        .logo span { color: var(--accent); }
+        nav ul { display: flex; list-style: none; gap: 40px; }
+        nav ul li a { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: 0.3s; text-transform: uppercase; }
+
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 10%; position: relative; z-index: 1; }
+        .hero h1 { font-size: clamp(3.5rem, 10vw, 7rem); line-height: 1; margin-bottom: 25px; font-weight: 800; letter-spacing: -3px; }
+        .gradient-text { background: linear-gradient(to right, #8b5cf6, #3b82f6, #2dd4bf); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.2rem; color: var(--text-dim); max-width: 700px; margin-bottom: 40px; }
+
+        /* Chaos Section */
+        .chaos-section { padding: 120px 10%; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; position: relative; z-index: 1; }
+        .problem-box { border-left: 4px solid var(--accent-red); margin-bottom: 40px; padding: 25px; background: rgba(255,255,255,0.02); border-radius: 15px; }
+        .solution-box { border-left: 4px solid var(--secondary); padding: 25px; background: rgba(255,255,255,0.02); border-radius: 15px; }
+        .arsenal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .arsenal-card { background: var(--card-bg); padding: 20px; border-radius: 15px; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
+        .arsenal-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+
+        /* Services Grid */
+        .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 50px; }
+        .tech-card { 
+            background: var(--card-bg); padding: 45px 35px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.05); 
+            text-align: center; display: flex; flex-direction: column; align-items: center; transition: 0.5s; 
+        }
+        .tech-card:hover { transform: translateY(-12px); border-color: var(--accent); }
+
+        /* FEATURED PROJECTS */
+        #projects { padding: 100px 10%; position: relative; z-index: 1; }
+        .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        .project-card { 
+            background: #0a0a0a; border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; padding: 35px; 
+            cursor: pointer; transition: 0.4s; position: relative; display: flex; flex-direction: column; height: 100%;
+        }
+        .project-card:hover { border-color: var(--secondary); transform: translateY(-10px); }
+        .project-tag { color: var(--secondary); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; display: block;}
+        .project-card h3 { font-size: 1.6rem; font-weight: 800; margin-bottom: 15px; line-height: 1.2; }
+        .project-card p { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 25px; flex-grow: 1; }
+
+        /* Project Detail View */
+        #project-detail-view { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #020202; 
+            z-index: 2000; display: none; overflow-y: auto; padding: 100px 10%; 
+        }
+        .close-btn { position: fixed; top: 40px; right: 10%; font-size: 3rem; cursor: pointer; color: var(--accent); z-index: 2001; }
+
+        .pill-container { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .pill { padding: 5px 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; font-size: 0.65rem; color: var(--text-dim); background: rgba(255,255,255,0.02); }
+
+        /* Academic Background */
+        #education { padding: 100px 10%; position: relative; z-index: 1; }
+        .timeline { position: relative; max-width: 900px; padding-left: 50px; margin-top: 40px; }
+        .timeline::before { content: ''; position: absolute; left: 0; top: 10px; width: 2px; height: 95%; background: #222; }
+        .timeline-item { position: relative; margin-bottom: 70px; }
+        .timeline-item::before { content: ''; position: absolute; left: -54px; top: 10px; width: 10px; height: 10px; background: var(--secondary); border-radius: 50%; box-shadow: 0 0 12px var(--secondary); }
+
+        /* How I Deliver */
+        #process { padding: 120px 10%; text-align: center; position: relative; z-index: 1; }
+        .process-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; margin-top: 60px; }
+        .process-step { 
+            padding: 50px 30px; background: rgba(255,255,255,0.02); border-radius: 30px; 
+            border: 1px solid rgba(255,255,255,0.05); position: relative; transition: 0.4s;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .process-step:hover { border-color: var(--accent); background: rgba(255,255,255,0.04); }
+        .step-num { font-size: 5rem; font-weight: 800; color: var(--accent); opacity: 0.1; position: absolute; top: -10px; }
+
+        /* --- NEW CONTACT FORM STYLES --- */
+        #contact { padding: 100px 10%; position: relative; z-index: 1; }
+        .contact-wrapper { 
+            max-width: 900px; margin: 0 auto; background: var(--card-bg); 
+            padding: 60px; border-radius: 40px; border: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(15px);
+        }
+        .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .full-width { grid-column: span 2; }
+        .input-group { display: flex; flex-direction: column; gap: 10px; }
+        .input-group label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-dim); letter-spacing: 1px; }
+        .input-field { 
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); 
+            padding: 18px; border-radius: 15px; color: white; font-size: 1rem; transition: 0.3s;
+        }
+        .input-field:focus { outline: none; border-color: var(--accent); background: rgba(255,255,255,0.07); }
+        .submit-btn { 
+            background: linear-gradient(90deg, var(--accent), var(--secondary)); 
+            color: white; padding: 20px; border: none; border-radius: 15px; 
+            font-weight: 800; text-transform: uppercase; cursor: pointer; 
+            transition: 0.4s; margin-top: 20px; font-size: 1rem; letter-spacing: 1px;
+        }
+        .submit-btn:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(168, 85, 247, 0.2); }
+
+        footer { padding: 60px 10%; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); color: var(--text-dim); }
+
+        @media (max-width: 1200px) { .project-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 800px) { 
+            .project-grid, .tech-grid, .chaos-section, .contact-form { grid-template-columns: 1fr; } 
+            .full-width { grid-column: span 1; }
+            .contact-wrapper { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-glow"></div>
+
+    <div id="project-detail-view">
+        <div class="close-btn" onclick="closeProject()">&times;</div>
+        <div id="detail-content"></div>
+    </div>
+
+    <div id="main-content">
+        <nav>
+            <div class="logo">RAO<span> KASHIR</span></div>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#projects">Work</a></li>
+                <li><a href="#education">Education</a></li>
+                <li><a href="#tech-services">Services</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+
+        <header id="home" class="hero">
+            <h1>Engineering <br> <span class="gradient-text">Intelligence.</span></h1>
+            <p>Designing autonomous agents and scalable SaaS platforms for the next-gen business growth.</p>
+        </header>
+
+        <section class="chaos-section" id="chaos">
+            <div class="chaos-left">
+                <h2 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 40px;">Turning Data Chaos <br> <span class="gradient-text">Into Order.</span></h2>
+                <div class="problem-box">
+                    <span style="color: var(--accent-red); font-weight: 800; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px;">The Problem</span>
+                    <p style="color: var(--text-dim); margin-top: 10px;">Business data is fragmented across various systems, leaving 80% of information <b>underutilized</b>.</p>
+                </div>
+                <div class="solution-box">
+                    <span style="color: var(--secondary); font-weight: 800; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px;">My Solution</span>
+                    <p style="color: var(--text-dim); margin-top: 10px;">I build <b>Context-Aware RAG Pipelines</b> that convert raw chaos into structured ROI.</p>
+                </div>
+            </div>
+            <div class="chaos-right">
+                <div style="font-weight: 700; font-size: 1.5rem; margin-bottom: 30px;"><i class="fas fa-bolt" style="color: #fbbf24;"></i> My Arsenal</div>
+                <div class="arsenal-grid">
+                    <div class="arsenal-card"><i class="fas fa-network-wired"></i> <span>n8n Orchestration</span></div>
+                    <div class="arsenal-card"><i class="fas fa-brain"></i> <span>Multi-Agent Systems</span></div>
+                    <div class="arsenal-card"><i class="fas fa-project-diagram"></i> <span>Agentic Workflows</span></div>
+                    <div class="arsenal-card"><i class="fas fa-plug"></i> <span>Webhooks & API Integ.</span></div>
+                    <div class="arsenal-card"><i class="fas fa-terminal"></i> <span>Prompt Engineering</span></div>
+                    <div class="arsenal-card"><i class="fas fa-search"></i> <span>RAG Pipelines</span></div>
+                    <div class="arsenal-card"><i class="fas fa-briefcase"></i> <span>CRM & G-Workspace</span></div>
+                    <div class="arsenal-card"><i class="fab fa-python"></i> <span>Python</span></div>
+                    <div class="arsenal-card"><i class="fas fa-database"></i> <span>Vector Databases</span></div>
+                    <div class="arsenal-card"><i class="fab fa-git-alt"></i> <span>Git / GitHub</span></div>
+                    <div class="arsenal-card"><i class="fab fa-jira"></i> <span>Jira Integration</span></div>
+                    <div class="arsenal-card"><i class="fab fa-slack"></i> <span>Slack Bots</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tech-services">
+            <h2 style="font-size: 3rem; text-align: center; margin-bottom: 50px;">Technical <span class="gradient-text">Services</span></h2>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.03); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-robot" style="color: var(--accent); font-size: 1.8rem;"></i></div>
+                    <h3>Agentic AI Systems</h3>
+                    <p>Building autonomous agents that reason, plan, and execute business tasks using OpenAI SDK.</p>
+                </div>
+                <div class="tech-card">
+                    <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.03); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-network-wired" style="color: var(--secondary); font-size: 1.8rem;"></i></div>
+                    <h3>n8n Automation</h3>
+                    <p>Architecting self-healing workflows connecting CRM, Email, and Database agenticly.</p>
+                </div>
+                <div class="tech-card">
+                    <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.03); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-database" style="color: #2dd4bf; font-size: 1.8rem;"></i></div>
+                    <h3>RAG Pipelines</h3>
+                    <p>Transforming documents into intelligent conversations using Retrieval-Augmented Generation.</p>
+                </div>
+                <div class="tech-card">
+                    <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.03); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-layer-group" style="color: #10b981; font-size: 1.8rem;"></i></div>
+                    <h3>SaaS Development</h3>
+                    <p>Developing scalable AI-integrated platforms and multi-tenant backends for scale.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects">
+            <h2 style="font-size: 3rem; font-weight: 800; margin-bottom: 60px;">Featured <span class="gradient-text">Projects</span></h2>
+            <div class="project-grid">
+                <div class="project-card" onclick="openProject('restaurant')">
+                    <span class="project-tag">AI Order Manager</span>
+                    <h3>Restaurant Orders Management</h3>
+                    <p>A completely autonomous dispatch system that intercepts WhatsApp voice notes, extracts items via Gemini Pro, and updates the POS in real-time.</p>
+                    <div class="pill-container">
+                        <span class="pill">n8n (Docker)</span> <span class="pill">Gemini 1.5 Pro</span> <span class="pill">PostgreSQL</span> <span class="pill">Evolution API</span>
+                    </div>
+                </div>
+
+                <div class="project-card" onclick="openProject('grocery')">
+                    <span class="project-tag">AI Stock Analyst</span>
+                    <h3>Grocery Inventory Management</h3>
+                    <p>An intelligent RAG-based analyst that monitors inventory cycles, predicts expiry, and auto-generates supplier restock emails using sales trends.</p>
+                    <div class="pill-container">
+                        <span class="pill">Python</span> <span class="pill">n8n</span> <span class="pill">Airtable</span> <span class="pill">Pandas</span> <span class="pill">OpenAI</span>
+                    </div>
+                </div>
+
+                <div class="project-card" onclick="openProject('social')">
+                    <span class="project-tag">AI Content Engine</span>
+                    <h3>OmniStream: AI Content Pilot</h3>
+                    <p>Automated content factory using GPT-4o for copywriting and DALL-E 3 for visuals. Handles scheduled posting across LinkedIn, IG, and Twitter.</p>
+                    <div class="pill-container">
+                        <span class="pill">GPT-4o</span> <span class="pill">DALL-E 3</span> <span class="pill">n8n</span> <span class="pill">Buffer API</span>
+                    </div>
+                </div>
+
+                <div class="project-card" onclick="openProject('meta_ads')">
+                    <span class="project-tag">Ads Intelligence</span>
+                    <h3>AdsPulse: WhatsApp AI Analyst</h3>
+                    <p>AI-driven Meta ads tracker that pulls ROAS and CPC data daily, analyzes performance via LLMs, and sends "Keep or Kill" suggestions to WhatsApp.</p>
+                    <div class="pill-container">
+                        <span class="pill">Meta Ads API</span> <span class="pill">Gemini ReAct</span> <span class="pill">Evolution API</span>
+                    </div>
+                </div>
+
+                <div class="project-card" onclick="openProject('health')">
+                    <span class="project-tag">Healthcare AI</span>
+                    <h3>MediFlow: AI Patient Concierge</h3>
+                    <p>A HIPAA-compliant patient booking agent that handles 24/7 FAQs, schedules appointments in GHL, and auto-notifies medical staff.</p>
+                    <div class="pill-container">
+                        <span class="pill">OpenAI SDK</span> <span class="pill">GoHighLevel</span> <span class="pill">n8n</span>
+                    </div>
+                </div>
+
+                <div class="project-card" onclick="openProject('voice')">
+                    <span class="project-tag">Voice AI</span>
+                    <h3>Vocalis: Autonomous AI Receptionist</h3>
+                    <p>Real-time voice agent using ElevenLabs for human-like speech. Manages inbound business calls, takes notes, and syncs with Calendly instantly.</p>
+                    <div class="pill-container">
+                        <span class="pill">ElevenLabs</span> <span class="pill">Vapi</span> <span class="pill">Twilio</span> <span class="pill">n8n</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="education">
+            <h2 style="font-size: 3rem; font-weight: 800; margin-bottom: 40px;">Academic <span class="gradient-text">Background</span></h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <span class="edu-date">2024 - 2028</span>
+                    <div class="edu-content">
+                        <h3>The Islamia University Of Bahawalpur</h3>
+                        <h4>Bachelor's degree, Software Engineering</h4>
+                        <p>Currently in the 3rd semester, focusing on Agentic AI and Large Language Model orchestration.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <span class="edu-date">Aug 2022 - Jun 2024</span>
+                    <div class="edu-content">
+                        <h3>Army Public School & College NMC , Bahawalpur</h3>
+                        <h4>ICS, Intermediate</h4>
+                        <p>Focused on advanced problem solving and data structures.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <span class="edu-date">Mar 2021 - Jun 2022</span>
+                    <div class="edu-content">
+                        <h3>Garrison Boys High School , Lahore Cantt</h3>
+                        <h4>Matriculation</h4>
+                        <p>Introduced to new upcoming technologies in the computer world.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="process">
+            <h2 style="font-size: 3rem; font-weight: 800; margin-bottom: 50px;">How I <span class="gradient-text">Deliver</span></h2>
+            <div class="process-grid">
+                <div class="process-step"><span class="step-num">01</span><h4>Discovery</h4><p>Mapping data chaos and identifying automation leaks.</p></div>
+                <div class="process-step"><span class="step-num">02</span><h4>Architecture</h4><p>Designing Agentic logic and RAG pipeline structure.</p></div>
+                <div class="process-step"><span class="step-num">03</span><h4>Development</h4><p>Build phase: high-performance n8n and Python code.</p></div>
+                <div class="process-step"><span class="step-num">04</span><h4>Deployment</h4><p>Continuous monitoring and iterative optimization.</p></div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div style="text-align: center; margin-bottom: 60px;">
+                <h2 style="font-size: 3.5rem; font-weight: 800;">Let's Build The <br> <span class="gradient-text">Future Together.</span></h2>
+                <p style="color: var(--text-dim); margin-top: 15px;">Ready to automate your business? Send a message and let's talk.</p>
+            </div>
+            
+            <div class="contact-wrapper">
+                <form action="https://formspree.io/f/xeeoadbe" method="POST" class="contact-form">
+    <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" name="name" class="input-field" placeholder="Kashir Rao" required>
+    </div>
+
+    <div class="input-group">
+        <label>Email Address</label>
+        <input type="email" name="email" class="input-field" placeholder="hello@kashir.ai" required>
+    </div>
+
+    <div class="input-group full-width">
+        <label>Project Brief</label>
+        <textarea name="message" class="input-field" rows="6" placeholder="Describe your automation needs (n8n, GHL, AI Agents)..." required></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn full-width">
+        Deploy Message <i class="fas fa-paper-plane" style="margin-left: 10px;"></i>
+    </button>
+</form>
+            </div>
+        </section>
+
+        <footer><p>&copy; 2025 Kashir Studio. Building the Future of SaaS & AI.</p></footer>
+    </div>
+
+    <script>
+        // Mouse Glow Script
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', (e) => { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; });
+
+        // PROJECT DATA
+        const projectData = {
+            restaurant: { 
+                title: "Restaurant Orders Management", 
+                tag: "AI Order Manager", 
+                problem: "Manual entry errors during peak hours caused 20% revenue leakage.", 
+                solution: "Built an autonomous n8n workflow using Evolution API to catch WhatsApp voice notes.", 
+                tech: ["n8n", "Gemini 1.5 Pro", "PostgreSQL", "Evolution API", "Docker"], 
+                results: "95% manual work reduction and zero order entry errors." 
+            },
+            grocery: { 
+                title: "Grocery Inventory Management", 
+                tag: "AI Stock Analyst", 
+                problem: "Fragmented inventory data led to 15% wastage of perishable goods.", 
+                solution: "Developed a Python-based predictive analyst integrated into n8n.", 
+                tech: ["Python (Pandas)", "n8n", "Airtable", "OpenAI (RAG)"], 
+                results: "40% reduction in food waste." 
+            },
+            social: { 
+                title: "OmniStream: AI Content Pilot", 
+                tag: "AI Content Engine", 
+                problem: "Creating high-quality content for 3 platforms daily took 15+ hours/week.", 
+                solution: "A centralized AI factory in n8n using GPT-4o and DALL-E 3.", 
+                tech: ["GPT-4o", "DALL-E 3", "n8n", "Buffer API"], 
+                results: "100% automated consistency and 80% growth in engagement." 
+            },
+            meta_ads: { 
+                title: "AdsPulse: WhatsApp AI Analyst", 
+                tag: "Meta Ads Intelligence", 
+                problem: "Business owners struggled with Meta's complex Ads Manager UI.", 
+                solution: "Built a ReAct agent using Gemini that pulls Meta Ads metrics via API.", 
+                tech: ["Meta Ads API", "Gemini ReAct", "n8n", "Evolution API"], 
+                results: "40% improvement in ad budget efficiency." 
+            },
+            health: { 
+                title: "MediFlow: AI Patient Concierge", 
+                tag: "Healthcare AI", 
+                problem: "Clinics were losing after-hour leads.", 
+                solution: "A HIPAA-ready patient booking agent using custom RAG.", 
+                tech: ["OpenAI API", "GoHighLevel", "n8n"], 
+                results: "50% reduction in receptionist workload." 
+            },
+            voice: { 
+                title: "Vocalis: Autonomous Receptionist", 
+                tag: "Voice AI", 
+                problem: "Small businesses lose 60% of potential leads when they miss a call.", 
+                solution: "Integrated ElevenLabs and Vapi into a voice-first agent.", 
+                tech: ["ElevenLabs API", "Vapi", "Twilio", "n8n"], 
+                results: "Zero missed business leads and human-grade conversation." 
+            }
+        };
+
+        // Modal Logic
+        function openProject(id) {
+            const data = projectData[id];
+            const detailView = document.getElementById('project-detail-view');
+            const content = document.getElementById('detail-content');
+            content.innerHTML = `
+                <div style="max-width: 1000px; margin: 0 auto;">
+                    <span class="project-tag" style="display:block; margin-bottom:10px; font-size:1rem;">${data.tag}</span>
+                    <h1 style="font-size: 4.5rem; margin-bottom: 30px; line-height: 1.1;">${data.title}</h1>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 60px; text-align: left; margin-top:50px; border-top: 1px solid #222; padding-top: 40px;">
+                        <div>
+                            <h3 style="color:var(--accent-red); margin-bottom:15px; text-transform:uppercase; letter-spacing:2px; font-size:0.9rem;">THE PROBLEM</h3>
+                            <p style="color:var(--text-dim); font-size: 1.1rem; line-height: 1.7;">${data.problem}</p>
+                        </div>
+                        <div>
+                            <h3 style="color:var(--secondary); margin-bottom:15px; text-transform:uppercase; letter-spacing:2px; font-size:0.9rem;">THE SOLUTION</h3>
+                            <p style="color:var(--text-dim); font-size: 1.1rem; line-height: 1.7;">${data.solution}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 70px; text-align: left;">
+                        <h3 style="margin-bottom:20px; text-transform:uppercase; letter-spacing:2px; font-size:0.9rem;">TECH STACK ARCHITECTURE</h3>
+                        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                            ${data.tech.map(t => `<span style="padding:10px 20px; border:1px solid rgba(255,255,255,0.1); border-radius:30px; font-size:0.9rem; background:rgba(255,255,255,0.03); color:#fff;">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div style="margin-top: 70px; background: rgba(16, 185, 129, 0.05); padding: 50px; border-radius: 30px; border: 1px solid var(--accent-green); text-align: left;">
+                        <h3 style="color:var(--accent-green); text-transform:uppercase; letter-spacing:2px; font-size:0.9rem; margin-bottom:15px;">BUSINESS IMPACT & RESULTS</h3>
+                        <p style="font-size: 1.5rem; line-height: 1.4; color: #fff;">${data.results}</p>
+                    </div>
+                </div>
+            `;
+            detailView.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProject() {
+            document.getElementById('project-detail-view').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Form Submit
+        document.getElementById('contactForm').addEventListener('submit', (e) => { 
+            e.preventDefault(); 
+            alert('Message received! n8n workflow triggered (simulated).'); 
+        });
+    </script>
+</body>
+</html>
